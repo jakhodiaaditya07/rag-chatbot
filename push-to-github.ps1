@@ -96,17 +96,24 @@ try {
   $originUrl = (& git remote get-url origin 2>$null)
   if ($LASTEXITCODE -ne 0 -or -not $originUrl) {
     $defaultRepo = Split-Path -Leaf $PSScriptRoot
-    $repoName = Read-Host "GitHub repository name (press Enter for '$defaultRepo')"
-    if ([string]::IsNullOrWhiteSpace($repoName)) {
-      $repoName = $defaultRepo
+    $repoInput = Read-Host "GitHub repo name or existing URL (press Enter for '$defaultRepo')"
+    if ([string]::IsNullOrWhiteSpace($repoInput)) {
+      $repoInput = $defaultRepo
     }
 
-    $visChoice = Read-Host 'Visibility: [1] Public (default) or [2] Private'
-    $visFlag = if ($visChoice -eq '2') { '--private' } else { '--public' }
+    if ($repoInput -match '^https?://' -or $repoInput -match '^git@') {
+      Write-Host "Setting remote origin to $repoInput and pushing..." -ForegroundColor Cyan
+      git remote add origin "$repoInput"
+      git push -u origin main
+      if ($LASTEXITCODE -ne 0) { throw 'git push to specified remote failed.' }
+    } else {
+      $visChoice = Read-Host 'Visibility: [1] Public (default) or [2] Private'
+      $visFlag = if ($visChoice -eq '2') { '--private' } else { '--public' }
 
-    Write-Host "Creating GitHub repository '$repoName' ($visFlag) and pushing..." -ForegroundColor Cyan
-    gh repo create "$repoName" $visFlag --source=. --remote=origin --push
-    if ($LASTEXITCODE -ne 0) { throw 'gh repo create / push failed.' }
+      Write-Host "Creating GitHub repository '$repoInput' ($visFlag) and pushing..." -ForegroundColor Cyan
+      gh repo create "$repoInput" $visFlag --source=. --remote=origin --push
+      if ($LASTEXITCODE -ne 0) { throw 'gh repo create / push failed.' }
+    }
   } else {
     Write-Host "Pushing to existing origin ($originUrl)..." -ForegroundColor Cyan
     git push -u origin main
