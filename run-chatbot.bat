@@ -2,15 +2,22 @@
 setlocal
 cd /d "%~dp0"
 
-where python >nul 2>nul
+where py >nul 2>nul
 if %errorlevel%==0 (
-  set PY_CMD=python
-) else if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" (
-  set PY_CMD="%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+  set PY_CMD=py
 ) else (
-  echo Python was not found. Please install Python 3.10+.
-  pause
-  exit /b 1
+  where python >nul 2>nul
+  if %errorlevel%==0 (
+    set PY_CMD=python
+  ) else if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" (
+    set PY_CMD="%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+  ) else if exist "%LOCALAPPDATA%\Programs\Python\Python314\python.exe" (
+    set PY_CMD="%LOCALAPPDATA%\Programs\Python\Python314\python.exe"
+  ) else (
+    echo Python was not found. Please install Python 3.10+.
+    pause
+    exit /b 1
+  )
 )
 
 %PY_CMD% -c "import fastapi, uvicorn, pypdf" >nul 2>nul

@@ -1,7 +1,12 @@
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from fastapi.testclient import TestClient
 
@@ -11,13 +16,16 @@ from src.rag_engine import chunk_text
 
 class TestRagChatbot(unittest.TestCase):
     def setUp(self):
-        self.tmp_dir = tempfile.TemporaryDirectory()
+        self.tmp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.db_path = Path(self.tmp_dir.name) / 'test_rag.db'
         self.app = create_app(db_path=self.db_path, seed_samples=True)
         self.client = TestClient(self.app)
 
     def tearDown(self):
-        self.tmp_dir.cleanup()
+        try:
+            self.tmp_dir.cleanup()
+        except Exception:
+            pass
 
     def test_chunk_text_respects_size_and_overlap(self):
         sample = ' '.join([f'sentence{i}.' for i in range(120)])
