@@ -1,0 +1,11 @@
+NovaMarket AWS Cloud Deployment Notes
+
+NovaMarket is a full-stack e-commerce web application built with HTML/CSS/JavaScript on the frontend and Node.js, Express, and SQLite on the backend.
+The production cloud architecture uses 7 AWS services:
+1. Amazon VPC: Isolated 10.0.0.0/16 network with two public subnets across multiple Availability Zones, an Internet Gateway, and Security Groups.
+2. Elastic Load Balancer (ALB): Distributes incoming HTTP port 80 traffic and monitors instance health via GET /api/health.
+3. Auto Scaling Group (ASG): Scales Ubuntu EC2 instances between 1 and 3 nodes when average CPU utilization crosses 60 percent.
+4. Amazon EC2: Runs Node.js 20 LTS managed by PM2 behind an Nginx reverse proxy.
+5. Amazon EBS: Encrypted gp3 storage volumes store the transactional SQLite database.
+6. AWS IAM: An instance profile role grants EC2 least-privilege access to Amazon S3 without hardcoding credentials.
+7. Amazon S3: Stores encrypted AES256 online database backups triggered from the Admin Dashboard.

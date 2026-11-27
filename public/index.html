@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaRAG — Document Chatbot</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar: Knowledge Base & Settings -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">R</span>
+        <div>
+          <h1>NovaRAG</h1>
+          <p class="muted">Knowledge Base Chatbot</p>
+        </div>
+      </div>
+
+      <div class="status-card" id="kbStatsCard">
+        <span class="dot ok" id="healthDot"></span>
+        <span id="healthText">Connecting...</span>
+      </div>
+
+      <div class="upload-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".pdf,.txt,.md,.markdown,.csv,.json,.log,.py,.js,.yaml,.yml" hidden />
+        <p class="upload-title">Upload Document</p>
+        <p class="muted">PDF, TXT, MD, CSV, JSON</p>
+        <div class="upload-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="chooseFileBtn">Choose File</button>
+          <button type="button" class="btn btn-outline btn-sm" id="openNoteModalBtn">+ Paste Text</button>
+        </div>
+      </div>
+
+      <div class="section-label">
+        <span>Indexed Documents</span>
+        <span id="docCountBadge" class="badge">0</span>
+      </div>
+      <div class="doc-list" id="docList"></div>
+
+      <div class="settings-panel">
+        <div class="section-label"><span>Retrieval &amp; Model</span></div>
+        <label class="field-label" for="topKRange">Top-K Chunks: <strong id="topKValue">4</strong></label>
+        <input type="range" id="topKRange" min="1" max="8" value="4" />
+
+        <label class="field-label" for="providerSelect">Answer Mode</label>
+        <select id="providerSelect">
+          <option value="local">Local Extractive (No Key Needed)</option>
+          <option value="gemini">Google Gemini (API Key)</option>
+          <option value="openai">OpenAI GPT-4o-mini (API Key)</option>
+        </select>
+
+        <div id="apiKeyWrap" class="hidden">
+          <label class="field-label" for="apiKeyInput">API Key (optional if set in .env)</label>
+          <input type="password" id="apiKeyInput" placeholder="Paste Gemini or OpenAI key..." />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div>
+          <h2>Ask Your Documents</h2>
+          <p class="muted">Every answer is grounded in retrieved chunks with citations.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="clearChatBtn">Clear Chat</button>
+      </header>
+
+      <section class="chat-messages" id="chatMessages" aria-live="polite">
+        <div class="welcome-card" id="welcomeCard">
+          <h3>Ready to chat with your knowledge base</h3>
+          <p class="muted">
+            Starter documents are preloaded, or upload your own PDF/Markdown/Text files on the left.
+          </p>
+          <div class="prompt-chips" id="promptChips">
+            <button type="button" class="chip" data-prompt="What are the 4 core pipeline stages of RAG?">What are the 4 core pipeline stages of RAG?</button>
+            <button type="button" class="chip" data-prompt="Which 7 AWS services are used in NovaMarket?">Which 7 AWS services are used in NovaMarket?</button>
+            <button type="button" class="chip" data-prompt="How does chunk overlap help in retrieval?">How does chunk overlap help in retrieval?</button>
+          </div>
+        </div>
+      </section>
+
+      <form class="chat-composer" id="chatForm">
+        <textarea
+          id="queryInput"
+          rows="1"
+          placeholder="Ask a question about your uploaded documents... (Enter to send, Shift+Enter for new line)"
+          required
+        ></textarea>
+        <button type="submit" class="btn btn-primary" id="sendBtn">Send</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- Paste Note Modal -->
+  <div class="modal-backdrop hidden" id="noteModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+      <div class="modal-header">
+        <h3 id="noteModalTitle">Add Text Note to Knowledge Base</h3>
+        <button type="button" class="icon-btn" id="closeNoteModalBtn">&times;</button>
+      </div>
+      <form id="noteForm" class="modal-body">
+        <label class="field-label" for="noteTitle">Document Title</label>
+        <input type="text" id="noteTitle" required placeholder="e.g. Project Architecture Notes" />
+        <label class="field-label" for="noteContent">Content</label>
+        <textarea id="noteContent" rows="7" required placeholder="Paste notes, documentation, or FAQ text here..."></textarea>
+        <button type="submit" class="btn btn-primary">Index Text</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
